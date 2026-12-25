@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    container_name: sre-demo-app
+    ports:
+      - "8000:8000"
+
+  prometheus:
+    image: prom/prometheus
+    container_name: sre-demo-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana
+    container_name: sre-demo-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./provisioning/dashboards/grafana-dashboard.json:/var/lib/grafana/dashboards/grafana-dashboard.json
+      - ./provisioning/alerting:/etc/grafana/provisioning/alerting
+    depends_on:
+      - prometheus
