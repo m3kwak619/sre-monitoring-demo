@@ -15,7 +15,7 @@ This runbook describes how to investigate simulated HTTP 500 errors in the SRE M
 
 ## 1. Check the Alert
 
-1. Open Grafana at [http://localhost:3000](http://localhost:3000).
+1. Open Grafana at http://localhost:3000.
 2. Navigate to **Alerting > Alert rules**.
 3. Find **High HTTP 500 Errors**.
 4. Check whether the alert state is Normal, Pending, or Firing.
@@ -33,7 +33,7 @@ Look for unusual increases in response time or HTTP 500 errors.
 
 ## 3. Check Application Metrics
 
-Open Prometheus at [http://localhost:9090/graph](http://localhost:9090/graph).
+Open Prometheus at http://localhost:9090/graph.
 
 Run this query to check the total number of HTTP 500 errors in the last five minutes:
 
