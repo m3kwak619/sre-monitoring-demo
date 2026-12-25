@@ -40,6 +40,7 @@ All services run locally using Docker Compose. Grafana dashboards, Prometheus da
 - **Grafana** – Monitoring dashboards and alerting
 - **Docker / Docker Compose** – Containerization and service orchestration
 - **PromQL** – Metrics queries and alert conditions
+- **pytest** – Automated API functional and monitoring metric tests
 
 ## Features
 
@@ -55,6 +56,9 @@ All services run locally using Docker Compose. Grafana dashboards, Prometheus da
 - Automatically provisioned Grafana alert rule
 - Simulated slow and error endpoints for testing
 - Runbook documenting alert investigation and troubleshooting procedures
+
+- Automated API functional tests and Prometheus metric validation using pytest
+- Test case documentation covering 7 test scenarios
 
 ## Prerequisites
 
@@ -176,6 +180,30 @@ provisioning/alerting/alert-rules.yml
 The alert was tested by sending requests to the `/error` endpoint and verifying that its state changed from Normal to Firing and subsequently returned to Normal after the five-minute query window cleared.
 
 **Notification limitation:** The alert rule evaluates and changes state in Grafana, but external email or messaging notifications are not configured.
+
+## Testing
+
+Automated tests are implemented using pytest and FastAPI's TestClient.
+
+**Test coverage:**
+- API functional testing for successful responses, simulated errors, and undefined routes
+- Prometheus metrics endpoint validation
+- Request counter increment verification
+- HTTP 500 error metric recording
+
+**Run tests locally:**
+
+```bash
+source .venv/bin/activate
+python -m pytest -v
+```
+
+**Latest test results:**
+- Total test cases: 7
+- Passed: 7
+- Failed: 0
+
+See [`docs/TEST_CASES.md`](docs/TEST_CASES.md) for detailed test scenarios and expected results.
 
 ## Runbook
 
