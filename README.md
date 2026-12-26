@@ -2,7 +2,7 @@
 
 A containerized monitoring and alerting project built with **FastAPI, Prometheus, Grafana, and Docker Compose**.
 
-This project demonstrates application monitoring by collecting HTTP request metrics, visualizing performance indicators, and detecting simulated HTTP 500 errors through automated Grafana alert provisioning.
+This project demonstrates application observability through HTTP request metrics, request latency monitoring, application logging, automated testing, and Grafana alert provisioning.
 
 ## Architecture
 
@@ -40,13 +40,15 @@ All services run locally using Docker Compose. Grafana dashboards, Prometheus da
 - **Grafana** – Monitoring dashboards and alerting
 - **Docker / Docker Compose** – Containerization and service orchestration
 - **PromQL** – Metrics queries and alert conditions
-- **pytest** – Automated API functional and monitoring metric tests
+- **pytest** – Automated API, monitoring, logging, and regression tests
 
 ## Features
 
 - HTTP request counting by method, endpoint, and status code
 - HTTP request latency measurement
 - Prometheus metrics endpoint
+- Application logging with request details and execution duration
+- Exception logging with traceback information
 - Grafana dashboard with:
   - HTTP Requests per Second
   - Average Response Time
@@ -54,11 +56,10 @@ All services run locally using Docker Compose. Grafana dashboards, Prometheus da
 - Automatically provisioned Grafana Prometheus data source
 - Automatically provisioned Grafana dashboard
 - Automatically provisioned Grafana alert rule
-- Simulated slow and error endpoints for testing
+- Simulated slow, HTTP error, and unexpected exception endpoints
+- Automated API, metrics, logging, and regression tests
+- Test cases and bug report documentation
 - Runbook documenting alert investigation and troubleshooting procedures
-
-- Automated API functional tests and Prometheus metric validation using pytest
-- Test case documentation covering 7 test scenarios
 
 ## Prerequisites
 
@@ -93,6 +94,7 @@ All three services should be running.
 Grafana dashboards, data sources, and alert rules are automatically loaded through provisioning configurations.
 
 **Grafana default login:**
+
 - Username: `admin`
 - Password: `admin`
 
@@ -114,6 +116,7 @@ Change the default password when prompted.
 | `/` | Basic application health response |
 | `/slow` | Simulates a slow request with a 2-second delay |
 | `/error` | Returns a simulated HTTP 500 response |
+| `/exception` | Intentionally triggers an unexpected exception for logging tests |
 | `/metrics` | Exposes Prometheus metrics |
 
 ## Metrics
@@ -124,6 +127,19 @@ The application exposes the following custom Prometheus metrics:
 - `app_request_latency_seconds` – HTTP request processing time, measured using a histogram.
 
 Prometheus scrapes the application metrics endpoint every 5 seconds.
+
+## Logging
+
+The application records request information, including:
+
+- HTTP method
+- Endpoint
+- Response status code
+- Request processing duration
+
+Unexpected exceptions are recorded with diagnostic information and traceback details.
+
+The `/exception` endpoint intentionally triggers a `ZeroDivisionError` to verify exception logging. It is a test endpoint, not an independently discovered production defect.
 
 ## Grafana Dashboard
 
@@ -183,31 +199,50 @@ The alert was tested by sending requests to the `/error` endpoint and verifying 
 
 ## Testing
 
-Automated tests are implemented using pytest and FastAPI's TestClient.
+Automated tests are implemented using pytest and FastAPI's `TestClient`.
 
-**Test coverage:**
+**Automated test coverage:**
+
 - API functional testing for successful responses, simulated errors, and undefined routes
 - Prometheus metrics endpoint validation
 - Request counter increment verification
 - HTTP 500 error metric recording
+- Application request logging validation
+- Unexpected exception and traceback logging validation
+- Regression testing of existing endpoints and monitoring behavior
 
-**Run tests locally:**
+**Latest automated test results:**
+
+- Total automated tests: 13
+- Passed: 13
+- Failed: 0
+
+Run tests locally:
 
 ```bash
 source .venv/bin/activate
 python -m pytest -v
 ```
 
-**Latest test results:**
-- Total test cases: 7
-- Passed: 7
-- Failed: 0
+**Docker integration verification:**
 
-See [`docs/TEST_CASES.md`](docs/TEST_CASES.md) for detailed test scenarios and expected results.
+The application was also manually verified using Docker Compose:
+
+- Docker image built successfully
+- FastAPI, Prometheus, and Grafana containers started successfully
+- Containerized API returned HTTP 200
+- Prometheus scrape target reported UP
+- Grafana dashboard loaded and displayed monitoring data
+
+These five integration checks were performed separately from the 13 automated pytest tests.
+
+See [docs/TEST_CASES.md](docs/TEST_CASES.md) for detailed test scenarios and results.
+
+See [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md) for documented defect scenarios and evidence.
 
 ## Runbook
 
-See [`RUNBOOK.md`](RUNBOOK.md) for instructions on:
+See [RUNBOOK.md](RUNBOOK.md) for instructions on:
 
 - Checking alert states
 - Investigating HTTP 500 errors
@@ -227,10 +262,10 @@ This is a local monitoring demonstration intended to explore basic observability
 
 - No production deployment or cloud infrastructure is included.
 - No external alert notifications are configured.
-- Monitoring focuses on application metrics; centralized logging and distributed tracing are not implemented.
-- The `/slow` and `/error` endpoints are intended for testing.
+- Monitoring focuses on application metrics and application logs; centralized logging and distributed tracing are not implemented.
+- The `/slow`, `/error`, and `/exception` endpoints are intended for testing.
 - Grafana provisioning configurations are included, but persistent Grafana storage is not configured.
 
 ## Author
 
-Independent SRE monitoring project demonstrating application instrumentation, metrics collection, dashboarding, automated alert provisioning, and containerization.
+Independent SRE monitoring project demonstrating application instrumentation, metrics collection, dashboarding, automated testing, alert provisioning, and containerization.

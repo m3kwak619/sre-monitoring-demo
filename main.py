@@ -1,10 +1,25 @@
-
-from fastapi import FastAPI, Request, Response
-from prometheus_client import Counter, Histogram, generate_latest
-from prometheus_client import CONTENT_TYPE_LATEST
+import logging
 import time
 
+from fastapi import FastAPI, Request, Response
+from prometheus_client import (
+    Counter,
+    Histogram,
+    generate_latest,
+    CONTENT_TYPE_LATEST,
+)
+
+# Configure application logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+
+logger = logging.getLogger("sre-monitoring")
+
 app = FastAPI(title="SRE Monitoring Demo")
+
+logger.info("SRE Monitoring Demo application initialized")
 
 # Count HTTP requests by method, endpoint, and status code
 REQUEST_COUNT = Counter(
@@ -23,11 +38,11 @@ REQUEST_LATENCY = Histogram(
 
 @app.middleware("http")
 async def monitor_requests(request: Request, call_next):
-    # Exclude Prometheus scraping requests from application metrics
     if request.url.path == "/metrics":
         return await call_next(request)
 
     start_time = time.perf_counter()
+    status = 500
 
     try:
         response = await call_next(request)
@@ -35,7 +50,11 @@ async def monitor_requests(request: Request, call_next):
         return response
 
     except Exception:
-        status = 500
+        logger.exception(
+            "Unhandled exception during %s %s",
+            request.method,
+            request.url.path,
+        )
         raise
 
     finally:
@@ -55,6 +74,14 @@ async def monitor_requests(request: Request, call_next):
             endpoint=endpoint
         ).observe(elapsed)
 
+        logger.info(
+            "%s %s | status=%s | duration=%.4fs",
+            request.method,
+            endpoint,
+            status,
+            elapsed,
+        )
+
 
 @app.get("/")
 def home():
@@ -73,6 +100,11 @@ def error():
         content="Simulated server error",
         status_code=500
     )
+
+@app.get("/exception")
+def exception():
+    logger.info("Simulating an unexpected application exception")
+    return 1 / 0
 
 
 @app.get("/metrics")
